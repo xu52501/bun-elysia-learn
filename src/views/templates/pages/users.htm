@@ -1,0 +1,49 @@
+<section class="grid">
+  <article class="card span-12">
+    <div class="actions">
+      <a class="button" href="/users/new">创建新用户</a>
+      <a class="button secondary" href="/">返回首页</a>
+    </div>
+    <div id="users-list" class="list" style="margin-top: 18px;"></div>
+  </article>
+</section>
+<script>
+  const listRoot = document.getElementById('users-list');
+  const escapeHtml = (value) =>
+    String(value)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+
+  const renderUsers = (users) => {
+    if (!users.length) {
+      listRoot.innerHTML = '<div class="empty">还没有用户，先去新建一个吧。</div>';
+      return;
+    }
+
+    listRoot.innerHTML = users
+      .map(
+        (user) => `
+          <a class="user-item" href="/users/${user.id}">
+            <div>
+              <h3>${escapeHtml(user.name)}</h3>
+              <p>${escapeHtml(user.email)}</p>
+            </div>
+            <strong>#${user.id}</strong>
+          </a>
+        `,
+      )
+      .join('');
+  };
+
+  const renderError = (message) => {
+    listRoot.innerHTML = '<div class="empty">' + escapeHtml(message) + '</div>';
+  };
+
+  fetch('/api/users')
+    .then((response) => response.json())
+    .then((payload) => renderUsers(payload.data ?? []))
+    .catch(() => renderError('加载用户列表失败，请确认数据库连接正常。'));
+</script>

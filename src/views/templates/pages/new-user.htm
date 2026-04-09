@@ -1,0 +1,54 @@
+<section class="grid">
+  <article class="card span-7">
+    <form id="create-user-form">
+      <label>
+        姓名
+        <input name="name" placeholder="例如：Alice" required />
+      </label>
+      <label>
+        邮箱
+        <input name="email" type="email" placeholder="alice@example.com" required />
+      </label>
+      <div class="inline">
+        <button type="submit">保存用户</button>
+        <a class="button secondary" href="/users">返回列表</a>
+      </div>
+      <div id="create-notice" class="notice"></div>
+    </form>
+  </article>
+  <aside class="card span-5">
+    <h2>这一页做了什么</h2>
+    <p class="muted">提交时会发送 <code>POST /api/users</code>，服务端由 Elysia 路由校验参数，再交给 Prisma 写入 MySQL。</p>
+  </aside>
+</section>
+<script>
+  const form = document.getElementById('create-user-form');
+  const notice = document.getElementById('create-notice');
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    notice.textContent = '正在创建用户...';
+
+    const formData = new FormData(form);
+    const payload = {
+      name: String(formData.get('name') ?? '').trim(),
+      email: String(formData.get('email') ?? '').trim(),
+    };
+
+    const response = await fetch('/api/users', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      notice.textContent = result.message ?? '创建失败，请检查输入内容。';
+      return;
+    }
+
+    notice.textContent = '创建成功，正在跳转...';
+    window.location.href = '/users/' + result.data.id;
+  });
+</script>

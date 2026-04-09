@@ -1,0 +1,41 @@
+<section class="grid">
+  <article class="card span-7">
+    <h2>当前可访问页面</h2>
+    <div class="list">
+      <a class="user-item" href="/users">
+        <div>
+          <h3>用户列表</h3>
+          <p>查看所有用户，并进入详情编辑页。</p>
+        </div>
+        <strong>打开</strong>
+      </a>
+      <a class="user-item" href="/users/new">
+        <div>
+          <h3>新建用户</h3>
+          <p>提交表单后会直接调用 <code>/api/users</code>。</p>
+        </div>
+        <strong>打开</strong>
+      </a>
+    </div>
+  </article>
+  <aside class="card span-5">
+    <h2>API 入口</h2>
+    <div class="stats">
+      <div class="stat">
+        <span class="muted">列表</span>
+        <strong>GET</strong>
+        <div><code>/api/users</code></div>
+      </div>
+      <div class="stat">
+        <span class="muted">详情</span>
+        <strong>GET</strong>
+        <div><code>/api/users/:id</code></div>
+      </div>
+      <div class="stat">
+        <span class="muted">创建 / 更新 / 删除</span>
+        <strong>POST / PUT / DELETE</strong>
+        <div><code>/api/users</code></div>
+      </div>
+    </div>
+  </aside>
+</section>

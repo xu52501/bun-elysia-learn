@@ -1,0 +1,93 @@
+<section class="grid">
+  <article class="card span-7">
+    <form id="edit-user-form">
+      <label>
+        姓名
+        <input id="name" name="name" placeholder="例如：Alice" required />
+      </label>
+      <label>
+        邮箱
+        <input id="email" name="email" type="email" placeholder="alice@example.com" required />
+      </label>
+      <div class="inline">
+        <button type="submit">保存修改</button>
+        <button type="button" class="danger" id="delete-user-button">删除用户</button>
+        <a class="button secondary" href="/users">返回列表</a>
+      </div>
+      <div id="edit-notice" class="notice"></div>
+    </form>
+  </article>
+  <aside class="card span-5">
+    <h2>页面路由</h2>
+    <p class="muted">当前页面地址是 <code>/users/{{userIdHtml}}</code>，数据请求地址是 <code>/api/users/{{userIdHtml}}</code>。</p>
+  </aside>
+</section>
+<script>
+  const userId = {{userIdJson}};
+  const form = document.getElementById('edit-user-form');
+  const notice = document.getElementById('edit-notice');
+  const nameInput = document.getElementById('name');
+  const emailInput = document.getElementById('email');
+  const deleteButton = document.getElementById('delete-user-button');
+
+  const setNotice = (message) => {
+    notice.textContent = message;
+  };
+
+  const loadUser = async () => {
+    setNotice('正在加载用户信息...');
+    const response = await fetch('/api/users/' + userId);
+    const result = await response.json();
+
+    if (!response.ok) {
+      setNotice(result.message ?? '用户不存在或加载失败。');
+      form.style.display = 'none';
+      return;
+    }
+
+    nameInput.value = result.data.name;
+    emailInput.value = result.data.email;
+    setNotice('用户信息已加载。');
+  };
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    setNotice('正在保存修改...');
+
+    const payload = {
+      name: nameInput.value.trim(),
+      email: emailInput.value.trim(),
+    };
+
+    const response = await fetch('/api/users/' + userId, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    const result = await response.json();
+    setNotice(result.message ?? (response.ok ? '保存成功。' : '保存失败。'));
+  });
+
+  deleteButton.addEventListener('click', async () => {
+    const confirmed = window.confirm('确认删除这个用户吗？');
+    if (!confirmed) return;
+
+    setNotice('正在删除用户...');
+    const response = await fetch('/api/users/' + userId, {
+      method: 'DELETE',
+    });
+    const result = await response.json();
+
+    if (!response.ok) {
+      setNotice(result.message ?? '删除失败。');
+      return;
+    }
+
+    window.location.href = '/users';
+  });
+
+  loadUser().catch(() => {
+    setNotice('加载失败，请确认服务和数据库连接正常。');
+  });
+</script>

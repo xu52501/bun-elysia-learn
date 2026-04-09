@@ -1,12 +1,21 @@
 {
   "name": "testi",
   "version": "1.0.50",
+  "type": "module",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "bun run --watch src/index.ts"
+    "dev": "bun run --watch src/server.ts",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev --name init",
+    "prisma:studio": "prisma studio"
   },
   "dependencies": {
-    "elysia": "latest"
+    "@prisma/adapter-mariadb": "^7.7.0",
+    "@prisma/client": "^7.7.0",
+    "@types/node": "^25.5.2",
+    "dotenv": "^17.4.1",
+    "elysia": "latest",
+    "prisma": "^7.7.0"
   },
   "devDependencies": {
     "bun-types": "latest"
